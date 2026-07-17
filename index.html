@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Báo cáo Thống kê Kết quả Kinh doanh FPT 6M2026 - YSVN Retail Research</title>
+    <!-- React & ReactDOM CDN -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <!-- PropTypes (Yêu cầu bởi Recharts) -->
+    <script src="https://unpkg.com/prop-types@15.8.1/prop-types.min.js" crossorigin></script>
+    <!-- Recharts CDN -->
+    <script src="https://unpkg.com/recharts@2.12.7/umd/Recharts.js" crossorigin></script>
+    <!-- Babel Standalone để dịch JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        fptBlue: '#0054A5',
+                        fptOrange: '#F27024',
+                        slateDark: '#0F172A',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom scrollbar for premium aesthetic */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F1F5F9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+    </style>
+</head>
+<body class="bg-[#F8FAFC] text-[#1E293B] antialiased selection:bg-orange-100 selection:text-[#0054A5]">
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useMemo } = React;
+        const { 
+            ResponsiveContainer, 
+            BarChart, 
+            Bar, 
+            XAxis, 
+            YAxis, 
+            CartesianGrid, 
+            Tooltip, 
+            Cell,
+            PieChart,
+            Pie
+        } = Recharts;
+
+        const Icon = ({ name, className = "w-5 h-5" }) => {
+            const icons = {
+                fileText: (
+                    <svg className={className} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+                    </svg>
+                ),
+                database: (
+                    <svg className={className} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 0v3.75m-16.5-3.75v3.75m16.5 0v3.75C20.25 16.153 16.556 18 12 18s-8.25-1.847-8.25-4.125v-3.75" />
+                    </svg>
+                ),
+                dollar: (
+                    <svg className={className} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                ),
+                cpu: (
+                    <svg className={className} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 3v1.5M4.5 8.25H3m10.5-5.25v1.5M3 12h1.5m10.5 3.75v1.5m3.75-3.75H21m-1.5-3.75H21m-10.5-6h6a2.25 2.25 0 012.25 2.25v10.5A2.25 2.25 0 0116.5 18h-6A2.25 2.25 0 018.25 15.75V5.25A2.25 2.25 0 0110.5 3z" />
+                    </svg>
+                ),
+                activity: (
+                    <svg className={className} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+                    </svg>
+                ),
+                arrowUpRight: (
+                    <svg className={className} fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25" />
+                    </svg>
+                ),
+                compass: (
+                    <svg className={className} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9s2.015-9 12-3m0 0a9.001 9.001 0 017.874 5.747M12 3a9.001 9.001 0 00-7.874 5.747m15.748 0A9.003 9.003 0 0112 15c-4.42 0-8-3.58-8-8 0-1.85.626-3.55 1.678-4.91" />
+                    </svg>
+                ),
+                layers: (
+                    <svg className={className} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M6.429 9.75L2.25 12l4.179 2.25m11.142 0L21.75 12l-4.179-2.25M12 5.75L6.429 8.75 12 11.75l5.571-3L12 5.75zm0 12.5l-5.571-3L12 18.25l5.571-3-5.571 3z" />
+                    </svg>
+                ),
+                info: (
+                    <svg className={className} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 111.063.852l-.708 2.836a.75.75 0 001.063.852l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
+                    </svg>
+                ),
+                checkCircle: (
+                    <svg className={className} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                ),
+                check: (
+                    <svg className={className} fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                    </svg>
+                ),
+                award: (
+                    <svg className={className} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 013 3h-15a3 3 0 013-3m9 0v-3.375c0-.621-.504-1.125-1.125-1.125h-.75a1.125 1.125 0 01-1.125-1.125V11.25M9 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.75A1.125 1.125 0 0012 13.125V11.25m-1.5-6h3m-3 0a3 3 0 11-6 0m6 0a3 3 0 106 0M4.5 6h15" />
+                    </svg>
+                ),
+                server: (
+                    <svg className={className} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M5.25 14.25h13.5m-13.5 3h13.5m-13.5-6h13.5m-13.5-3h13.5m-16.5 12h19.5c.621 0 1.125-.504 1.125-1.125V11.25c0-.621-.504-1.125-1.125-1.125H1.5c-.621 0-1.125.504-1.125 1.125v5.625c0 .621.504 1.125 1.125 1.125z" />
+                    </svg>
+                ),
+                globe: (
+                    <svg className={className} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9s2.015-9 12-3m0 0a9.001 9.001 0 017.874 5.747M12 3a9.001 9.001 0 00-7.874 5.747m15.748 0A9.003 9.003 0 0112 15c-4.42 0-8-3.58-8-8 0-1.85.626-3.55 1.678-4.91" />
+                    </svg>
+                ),
+                bookOpen: (
+                    <svg className={className} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+                    </svg>
+                )
+            };
+            return icons[name] || null;
+        };
+
+        const coreFinancials = [
+            { 
+                metric: 'Doanh thu hợp nhất', 
+                v2025: 23329, 
+                v2026: 26269, 
+                yoy: 12.6, 
+                unit: 'Tỷ VND',
+                desc: 'Bám sát kế hoạch lợi nhuận đã đề ra từ đầu năm'
+            },
+            { 
+                metric: 'Lợi nhuận trước thuế', 
+                v2025: 4838, 
+                v2026: 5714, 
+                yoy: 18.1, 
+                unit: 'Tỷ VND',
+                desc: 'Động lực tăng trưởng chính từ Khối Công nghệ giữ vai trò chủ chốt'
+            },
+            { 
+                metric: 'Lợi nhuận sau thuế cho cổ đông công ty mẹ', 
+                v2025: 4430, 
+                v2026: 5055, 
+                yoy: 14.1, 
+                unit: 'Tỷ VND',
+                desc: 'Đóng góp hiệu quả từ cấu trúc dịch vụ giá trị cao'
+            },
+            { 
+                metric: 'EPS (Earnings Per Share)', 
+                v2025: 2616, 
+                v2026: 2967, 
+                yoy: 13.4, 
+                unit: 'VND/Cổ phiếu',
+                desc: 'Gia tăng giá trị bền vững cho các cổ đông đồng hành'
+            }
+        ];
+
+        const segmentPerformance = [
+            {
+                name: 'Khối Công nghệ',
+                revenue: 23138,
+                revGrowth: 15.0,
+                lntt: 3314,
+                lnttGrowth: 16.9,
+                revShare: 88,
+                lnttShare: 58,
+                description: 'Bao gồm Dịch vụ CNTT trong nước và Dịch vụ CNTT nước ngoài, tiếp tục đóng vai trò cột trụ chính của toàn Tập đoàn.'
+            },
+            {
+                name: 'Khối Giáo dục, Đầu tư và Khác',
+                revenue: 3131,
+                revGrowth: -2.1,
+                lntt: 2400,
+                lnttGrowth: 19.8,
+                revShare: 12,
+                lnttShare: 42,
+                description: 'Doanh thu điều chỉnh nhẹ nhưng lợi nhuận trước thuế bứt phá mạnh nhờ đà tăng trưởng 2 chữ số từ các công ty liên doanh liên kết.'
+            }
+        ];
+
+        const foreignItData = [
+            { name: 'Chuyển đổi số (DX)', value: 9610, color: '#0054A5' },
+            { name: 'Dịch vụ AI & Data', value: 1842, color: '#F27024' },
+            { name: 'Mảng nghiệp vụ khác', value: 7450, color: '#CBD5E1' }
+        ];
+
+        const domesticItData = [
+            { name: 'Sản phẩm Made-by-FPT', value: 1264, color: '#0054A5' },
+            { name: 'Các mảng nội địa khác', value: 2972, color: '#CBD5E1' }
+        ];
+
+        const revenueShareData = [
+            { name: 'Khối Công nghệ', value: 23138, color: '#0054A5' },
+            { name: 'Khối Giáo dục, Đầu tư và Khác', value: 3131, color: '#F27024' }
+        ];
+
+        const lnttShareData = [
+            { name: 'Khối Công nghệ', value: 3314, color: '#0054A5' },
+            { name: 'Khối Giáo dục, Đầu tư và Khác', value: 2400, color: '#F27024' }
+        ];
+
+        function App() {
+            const [activeTab, setActiveTab] = useState('landscape');
+
+            const analyticsRatios = useMemo(() => {
+                const overallLnttMargin = ((5714 / 26269) * 100).toFixed(2);
+                const techLnttMargin = ((3314 / 23138) * 100).toFixed(2);
+                const nonTechLnttMargin = ((2400 / 3131) * 100).toFixed(2);
+                const dxShareInForeignIt = ((9610 / 18902) * 100).toFixed(2);
+                const aiShareInForeignIt = ((1842 / 18902) * 100).toFixed(2);
+
+                return {
+                    overallLnttMargin,
+                    techLnttMargin,
+                    nonTechLnttMargin,
+                    dxShareInForeignIt,
+                    aiShareInForeignIt
+                };
+            }, []);
+
+            return (
+                <div className="min-h-screen bg-[#F8FAFC] text-[#334155] font-sans antialiased">
+                    
+                    {}
+                    <header className="bg-white border-b border-slate-200 shadow-sm sticky top-0 z-50">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div className="flex flex-col lg:flex-row justify-between items-center py-4 gap-4">
+                                
+                                <div className="flex items-center gap-4 w-full lg:w-auto">
+                                    <div className="flex flex-col border-r border-slate-300 pr-5 shrink-0">
+                                        <span className="text-[#0054A5] font-black text-2xl tracking-tight flex items-center gap-1.5">
+                                            FPT <span className="text-[#F27024] font-extrabold text-xl">6M2026</span>
+                                        </span>
+                                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">BÁO CÁO THỐNG KÊ CHI TIẾT</span>
+                                    </div>
+                                    <div className="min-w-0">
+                                        <span className="bg-[#0054A5]/10 text-[#0054A5] text-[10px] font-bold px-2.5 py-0.5 rounded-md flex items-center gap-1.5 border border-[#0054A5]/20 w-fit">
+                                            <Icon name="fileText" className="w-3.5 h-3.5" />
+                                            KẾT QUẢ KINH DOANH 6 THÁNG NĂM 2026
+                                        </span>
+                                        <p className="text-[11px] text-slate-500 mt-1 font-medium">
+                                            Mã văn bản chính thức của Tập đoàn FPT: <span className="font-semibold text-slate-700">Số 203/FPT-FAF & 204/FPT-FAF</span>
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div className="hidden lg:flex items-center gap-2 text-xs font-bold text-[#0054A5] bg-[#EBF4FC] px-3.5 py-1.5 rounded-lg border border-[#0054A5]/20">
+                                    <span className="w-2.5 h-2.5 bg-[#F27024] rounded-full animate-pulse"></span>
+                                    Trực quan số liệu bởi Retail Research
+                                </div>
+
+                            </div>
+                        </div>
+                    </header>
+
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 pb-12">
+                        
+                        {}
+                        <div className="bg-white border-l-4 border-[#0054A5] p-5 rounded-r-2xl shadow-sm mb-6 border border-slate-200">
+                            <div className="flex flex-col md:flex-row gap-4 items-start">
+                                <div className="p-3 bg-[#EBF4FC] rounded-xl text-[#0054A5] shrink-0">
+                                    <Icon name="database" className="w-6 h-6" />
+                                </div>
+                                <div className="min-w-0 flex-1">
+                                    <span className="font-extrabold text-slate-900 text-sm block mb-1">Thay đổi quan trọng về phương pháp hợp nhất số liệu tài chính của FPT Telecom từ năm 2026:</span>
+                                    <p className="text-xs md:text-sm text-slate-600 leading-relaxed">
+                                        Từ năm 2026, Tập đoàn hợp nhất số liệu tài chính của <strong>Công ty Cổ phần Viễn thông FPT (FPT Telecom)</strong> theo phương pháp vốn chủ sở hữu (áp dụng cho công ty liên doanh liên kết). Theo đó, Tập đoàn sẽ chỉ ghi nhận phần lợi nhuận tại FPT Telecom tương ứng với tỷ lệ sở hữu thực tế của Tập đoàn, thay vì cộng gộp toàn bộ doanh thu và lợi nhuận của FPT Telecom vào báo cáo hợp nhất của Tập đoàn. Để phục vụ mục đích phân tích và so sánh đồng nhất, số liệu năm 2025 cũng đã được điều chỉnh theo cùng phương pháp này.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        {}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                            {coreFinancials.map((item, idx) => {
+                                const isRevenue = item.metric.includes('Doanh thu');
+                                const isLntt = item.metric.includes('Lợi nhuận trước thuế');
+                                const isLnst = item.metric.includes('Lợi nhuận sau thuế');
+                                
+                                return (
+                                    <div key={idx} className="bg-white p-5 rounded-2xl border border-slate-200 hover:border-slate-300 shadow-sm hover:shadow-md transition-all duration-300 relative overflow-hidden group">
+                                        <div className={`absolute top-0 left-0 right-0 h-1.5 ${
+                                            isRevenue ? 'bg-[#0054A5]' : isLntt ? 'bg-[#F27024]' : isLnst ? 'bg-emerald-600' : 'bg-indigo-600'
+                                        }`} />
+                                        
+                                        <div className="flex justify-between items-start mt-1">
+                                            <div className="min-w-0 flex-1 pr-2">
+                                                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block truncate">{item.metric}</span>
+                                                <h3 className="text-xl md:text-2xl font-extrabold text-[#0F172A] mt-1 tracking-tight">
+                                                    {item.v2026.toLocaleString()} <span className="text-xs font-bold text-slate-500">{item.unit}</span>
+                                                </h3>
+                                            </div>
+                                            <div className={`p-2 rounded-lg shrink-0 ${
+                                                isRevenue ? 'bg-[#0054A5]/10 text-[#0054A5]' : isLntt ? 'bg-[#F27024]/10 text-[#F27024]' : 'bg-emerald-50 text-emerald-600'
+                                            }`}>
+                                                {isRevenue ? <Icon name="dollar" className="w-4 h-4" /> : isLntt ? <Icon name="cpu" className="w-4 h-4" /> : <Icon name="activity" className="w-4 h-4" />}
+                                            </div>
+                                        </div>
+
+                                        <div className="mt-4 flex items-center justify-between">
+                                            <span className="bg-emerald-50 text-emerald-700 text-xs font-extrabold px-2 py-0.5 rounded flex items-center gap-0.5 border border-emerald-100">
+                                                <Icon name="arrowUpRight" className="w-3.5 h-3.5" />
+                                                +{item.yoy}%
+                                            </span>
+                                            <span className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">So với cùng kỳ (svck)</span>
+                                        </div>
+
+                                        <p className="mt-3 text-[11.5px] text-slate-500 leading-normal pt-2.5 border-t border-slate-100 min-h-[35px]">
+                                            {item.desc}
+                                        </p>
+                                    </div>
+                                );
+                            })}
+                        </div>
+
+                        {}
+                        <div className="flex flex-wrap border-b border-slate-200 mb-6 bg-white p-1.5 rounded-2xl border shadow-sm gap-1.5">
+                            <button 
+                                onClick={() => setActiveTab('landscape')}
+                                className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs md:text-sm font-bold transition-all duration-300 ${
+                                    activeTab === 'landscape' 
+                                        ? 'bg-[#0054A5] text-white shadow-sm' 
+                                        : 'text-[#64748B] hover:bg-slate-100 hover:text-slate-900'
+                                }`}
+                            >
+                                <Icon name="compass" className="w-4 h-4" />
+                                1. Toàn Cảnh Kết Quả Kinh Doanh
+                            </button>
+                            
+                            <button 
+                                onClick={() => setActiveTab('technology')}
+                                className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs md:text-sm font-bold transition-all duration-300 ${
+                                    activeTab === 'technology' 
+                                        ? 'bg-[#0054A5] text-white shadow-sm' 
+                                        : 'text-[#64748B] hover:bg-slate-100 hover:text-slate-900'
+                                }`}
+                            >
+                                <Icon name="cpu" className="w-4 h-4" />
+                                2. Chi Tiết Khối Kinh Doanh Cốt Lõi
+                            </button>
+
+                            <button 
+                                onClick={() => setActiveTab('ai_strategy')}
+                                className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs md:text-sm font-bold transition-all duration-300 ${
+                                    activeTab === 'ai_strategy' 
+                                        ? 'bg-[#0054A5] text-white shadow-sm' 
+                                        : 'text-[#64748B] hover:bg-slate-100 hover:text-slate-900'
+                                }`}
+                            >
+                                <Icon name="layers" className="w-4 h-4" />
+                                3. Mô Hình Chuyển Đổi AI & Hệ Sinh Thế Đối Tác
+                            </button>
+                        </div>
+
+                        {/* TAB 1: LANDSCAPE & OVERVIEW */}
+                        {activeTab === 'landscape' && (
+                            <div className="space-y-6">
+                                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                                    
+                                    {/* Biểu đồ Doanh thu & Lợi nhuận Hợp nhất 6M */}
+                                    <div className="lg:col-span-2 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                                        <div>
+                                            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-2">
+                                                <div>
+                                                    <h3 className="font-extrabold text-slate-900 text-lg">So Sánh Kết Quả Doanh Thu & Lợi Nhuận Hợp Nhất 6M</h3>
+                                                    <p className="text-[10px] text-slate-400 font-bold tracking-wide uppercase mt-0.5">Đơn vị: Tỷ VND (So sánh 6M2025 vs 6M2026 điều chỉnh)</p>
+                                                </div>
+                                                <div className="flex items-center gap-3 text-[11px] font-bold text-slate-500 bg-slate-50 px-3 py-1.5 rounded-lg border">
+                                                    <span className="flex items-center gap-1.5">
+                                                        <span className="w-2.5 h-2.5 bg-slate-300 rounded"></span>6M2025
+                                                    </span>
+                                                    <span className="flex items-center gap-1.5">
+                                                        <span className="w-2.5 h-2.5 bg-[#0054A5] rounded"></span>6M2026
+                                                    </span>
+                                                </div>
+                                            </div>
+
+                                            <div className="h-72 w-full">
+                                                <ResponsiveContainer width="100%" height="100%">
+                                                    <BarChart data={coreFinancials.filter(d => d.v2026 > 3000)} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                                                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
+                                                        <XAxis dataKey="metric" stroke="#64748B" fontSize={11} fontWeight={600} tickLine={false} />
+                                                        <YAxis stroke="#64748B" fontSize={11} tickLine={false} />
+                                                        <Tooltip 
+                                                            contentStyle={{ backgroundColor: '#0F172A', color: '#FFF', borderRadius: '12px', border: 'none', fontSize: '11px' }}
+                                                            formatter={(val) => [`${val.toLocaleString()} Tỷ VND`, '']}
+                                                        />
+                                                        <Bar dataKey="v2025" fill="#CBD5E1" radius={[6, 6, 0, 0]} maxBarSize={45} />
+                                                        <Bar dataKey="v2026" fill="#0054A5" radius={[6, 6, 0, 0]} maxBarSize={45}>
+                                                            <Cell fill="#0054A5" />
+                                                            <Cell fill="#F27024" />
+                                                            <Cell fill="#059669" />
+                                                        </Bar>
+                                                    </BarChart>
+                                                </ResponsiveContainer>
+                                            </div>
+                                        </div>
+
+                                        <div className="bg-[#EBF4FC] p-4 rounded-2xl border border-blue-100 mt-4 flex items-start gap-2.5">
+                                            <Icon name="info" className="w-5 h-5 text-[#0054A5] shrink-0 mt-0.5" />
+                                            <span className="text-xs text-slate-700 leading-relaxed font-medium">
+                                                Tốc độ tăng trưởng Lợi nhuận trước thuế (+18,1%) bứt phá mạnh mẽ so với tăng trưởng Doanh thu hợp nhất (+12,6%), phản ánh khả năng tối ưu hóa chi phí vận hành hiệu quả và gia tăng đóng góp từ các mảng kinh doanh giá trị cao.
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    {/* Khối Cơ Cấu Đóng Góp Với Các Biểu Đồ Tròn Trực Quan */}
+                                    <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                                        <div>
+                                            <h3 className="font-extrabold text-slate-900 text-lg mb-1">Cơ Cấu Đóng Góp Khối</h3>
+                                            <p className="text-[10px] text-slate-400 font-bold tracking-wide uppercase mb-4">Phân bổ tỷ trọng Doanh thu và LNTT thực tế</p>
+                                            
+                                            <div className="grid grid-cols-2 gap-4 mb-6">
+                                                {/* Biểu đồ Tròn phân bổ doanh thu */}
+                                                <div className="flex flex-col items-center">
+                                                    <span className="text-[11px] font-bold text-slate-500 mb-2">Tỷ trọng Doanh thu</span>
+                                                    <div className="w-28 h-28">
+                                                        <ResponsiveContainer width="100%" height="100%">
+                                                            <PieChart>
+                                                                <Pie
+                                                                    data={revenueShareData}
+                                                                    cx="50%"
+                                                                    cy="50%"
+                                                                    innerRadius={25}
+                                                                    outerRadius={45}
+                                                                    paddingAngle={2}
+                                                                    dataKey="value"
+                                                                >
+                                                                    {revenueShareData.map((entry, index) => (
+                                                                        <Cell key={`cell-${index}`} fill={entry.color} />
+                                                                    ))}
+                                                                </Pie>
+                                                                <Tooltip formatter={(val) => [`${((val/26269)*100).toFixed(0)}%`, '']} />
+                                                            </PieChart>
+                                                        </ResponsiveContainer>
+                                                    </div>
+                                                    <div className="text-center mt-1">
+                                                        <span className="text-xs font-extrabold text-[#0054A5]">88%</span>
+                                                        <span className="text-[10px] text-slate-400 block">Khối Công nghệ</span>
+                                                    </div>
+                                                </div>
+
+                                                {/* Biểu đồ Tròn phân bổ LNTT */}
+                                                <div className="flex flex-col items-center">
+                                                    <span className="text-[11px] font-bold text-slate-500 mb-2">Tỷ trọng LNTT</span>
+                                                    <div className="w-28 h-28">
+                                                        <ResponsiveContainer width="100%" height="100%">
+                                                            <PieChart>
+                                                                <Pie
+                                                                    data={lnttShareData}
+                                                                    cx="50%"
+                                                                    cy="50%"
+                                                                    innerRadius={25}
+                                                                    outerRadius={45}
+                                                                    paddingAngle={2}
+                                                                    dataKey="value"
+                                                                >
+                                                                    {lnttShareData.map((entry, index) => (
+                                                                        <Cell key={`cell-${index}`} fill={entry.color} />
+                                                                    ))}
+                                                                </Pie>
+                                                                <Tooltip formatter={(val) => [`${((val/5714)*100).toFixed(0)}%`, '']} />
+                                                            </PieChart>
+                                                        </ResponsiveContainer>
+                                                    </div>
+                                                    <div className="text-center mt-1">
+                                                        <span className="text-xs font-extrabold text-[#F27024]">58%</span>
+                                                        <span className="text-[10px] text-slate-400 block">Khối Công nghệ</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            {/* Danh sách các khối */}
+                                            <div className="space-y-3.5 pt-3 border-t border-slate-100">
+                                                {segmentPerformance.map((item, idx) => (
+                                                    <div key={idx} className="p-3 bg-[#F8FAFC] rounded-xl border border-slate-100">
+                                                        <div className="flex justify-between items-center mb-1">
+                                                            <div className="flex items-center gap-1.5 min-w-0">
+                                                                <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${idx === 0 ? 'bg-[#0054A5]' : 'bg-[#F27024]'}`}></span>
+                                                                <span className="font-extrabold text-[#0F172A] text-xs truncate">{item.name}</span>
+                                                            </div>
+                                                            <span className="text-[10px] font-bold text-slate-500 bg-white px-2 py-0.5 rounded border shrink-0">
+                                                                {item.revenue.toLocaleString()} Tỷ
+                                                            </span>
+                                                        </div>
+                                                        <div className="flex justify-between text-[10px] text-slate-500">
+                                                            <span>Doanh thu: <strong className={item.revGrowth > 0 ? 'text-[#0054A5]' : 'text-rose-500'}>{item.revGrowth > 0 ? `+${item.revGrowth}` : item.revGrowth}%</strong></span>
+                                                            <span>LNTT: <strong className="text-emerald-600">+{item.lnttGrowth}%</strong></span>
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                                {/* Bảng Tính Các Chỉ Số Tài Chỉ Doanh Nghiệp Khách Quan */}
+                                <div className="bg-[#0F172A] text-white p-6 rounded-3xl shadow-md">
+                                    <div className="flex items-center gap-2 mb-6">
+                                        <Icon name="activity" className="w-5 h-5 text-[#F27024]" />
+                                        <div>
+                                            <h3 className="font-extrabold text-base md:text-lg">Tính Toán Chỉ Số Tài Chính Khách Quan</h3>
+                                            <p className="text-slate-400 text-xs mt-0.5">Các tỷ lệ biên kinh doanh cốt lõi được tính toán trực tiếp từ dữ liệu công bố</p>
+                                        </div>
+                                    </div>
+
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                                        
+                                        <div className="p-4 bg-slate-900 rounded-2xl border border-slate-800 flex flex-col justify-between">
+                                            <div>
+                                                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-1">Biên LNTT Toàn Tập Đoàn</span>
+                                                <p className="text-3xl font-extrabold text-white">{analyticsRatios.overallLnttMargin}%</p>
+                                            </div>
+                                            <p className="text-[11px] text-slate-400 mt-3 leading-relaxed">Dựa trên tổng LNTT 5.714 tỷ đồng trên tổng Doanh thu hợp nhất 26.269 tỷ đồng.</p>
+                                        </div>
+
+                                        <div className="p-4 bg-slate-900 rounded-2xl border border-slate-800 flex flex-col justify-between">
+                                            <div>
+                                                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-1">Biên LNTT Khối Công Nghệ</span>
+                                                <p className="text-3xl font-extrabold text-[#F27024]">{analyticsRatios.techLnttMargin}%</p>
+                                            </div>
+                                            <p className="text-[11px] text-slate-400 mt-3 leading-relaxed">Tỷ lệ LNTT khối Công nghệ (3.314 tỷ đồng) trên doanh thu khối tương ứng (23.138 tỷ đồng).</p>
+                                        </div>
+
+                                        <div className="p-4 bg-slate-900 rounded-2xl border border-slate-800 flex flex-col justify-between">
+                                            <div>
+                                                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-1">Tỷ trọng Chuyển đổi số</span>
+                                                <p className="text-3xl font-extrabold text-sky-400">{analyticsRatios.dxShareInForeignIt}%</p>
+                                            </div>
+                                            <p className="text-[11px] text-slate-400 mt-3 leading-relaxed">Doanh thu chuyển đổi số đạt 9.610 tỷ đồng trong tổng Doanh thu Dịch vụ CNTT nước ngoài (18.902 tỷ đồng).</p>
+                                        </div>
+
+                                        <div className="p-4 bg-slate-900 rounded-2xl border border-slate-800 flex flex-col justify-between">
+                                            <div>
+                                                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-1">Tỷ trọng AI & Data Analytics</span>
+                                                <p className="text-3xl font-extrabold text-emerald-400">{analyticsRatios.aiShareInForeignIt}%</p>
+                                            </div>
+                                            <p className="text-[11px] text-slate-400 mt-3 leading-relaxed">Doanh thu mảng Dịch vụ AI/Data Analytics đóng góp đạt 1.842 tỷ đồng trong tổng Dịch vụ nước ngoài.</p>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* TAB 2: DETAILED CORE SEGMENTS */}
+                        {activeTab === 'technology' && (
+                            <div className="space-y-8">
+                                
+                                {/* 2.1 KHỐI CÔNG NGHỆ - CẤU TRÚC ĐỌC TOP-DOWN MỚI */}
+                                <div className="bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-8">
+                                    
+                                    {/* Tiêu đề Khối */}
+                                    <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pb-5 border-b border-slate-100">
+                                        <div className="flex items-center gap-3">
+                                            <div className="p-2.5 bg-[#EBF4FC] text-[#0054A5] rounded-xl">
+                                                <Icon name="cpu" className="w-6 h-6" />
+                                            </div>
+                                            <div>
+                                                <h3 className="font-extrabold text-[#0F172A] text-lg md:text-xl">Phân Lớp 1: Khối Công Nghệ (Trọng Tâm Cốt Lõi)</h3>
+                                                <p className="text-xs text-slate-400 mt-0.5 font-medium">Đóng góp 88% Doanh thu & 58% LNTT của toàn Tập đoàn</p>
+                                            </div>
+                                        </div>
+                                        <div className="flex flex-wrap gap-2 shrink-0">
+                                            <span className="bg-[#0054A5]/10 text-[#0054A5] px-3.5 py-1.5 rounded-xl text-xs font-extrabold border border-[#0054A5]/20">
+                                                Doanh thu: 23.138 Tỷ (+15.0%)
+                                            </span>
+                                            <span className="bg-[#F27024]/10 text-[#F27024] px-3.5 py-1.5 rounded-xl text-xs font-extrabold border border-[#F27024]/20">
+                                                LNTT: 3.314 Tỷ (+16.9%)
+                                            </span>
+                                        </div>
+                                    </div>
+                                    
+                                    {/* MẢNG DỊCH VỤ CNTT NƯỚC NGOÀI - LỒNG GHÉP CHART HOÀN CHỈNH */}
+                                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                                        
+                                        {/* Cột Trái: Text Thuyết minh và Cột mốc nổi bật */}
+                                        <div className="lg:col-span-7 space-y-4">
+                                            <div className="flex items-center gap-2">
+                                                <span className="bg-[#0054A5] w-2 h-5 rounded"></span>
+                                                <h4 className="font-black text-[#0F172A] text-base md:text-lg">Dịch vụ CNTT nước ngoài</h4>
+                                            </div>
+                                            <p className="text-3xl font-black text-[#0054A5] mt-1">18.902 Tỷ <span className="text-xs font-bold text-slate-500">Doanh thu (+13.4% svck)</span></p>
+                                            
+                                            <p className="text-xs md:text-sm text-slate-600 leading-relaxed">
+                                                Trước bối cảnh kinh tế toàn cầu còn nhiều thách thức, mảng Dịch vụ CNTT nước ngoài của FPT tiếp tục khẳng định vị thế và duy trì tốc độ tăng trưởng tốt. Động lực tăng trưởng chính được ghi nhận đến từ thị trường Nhật Bản với mức bứt phá ấn tượng đạt <strong>+24.4%</strong> so với cùng kỳ năm ngoái.
+                                            </p>
+
+                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                                                <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100 flex flex-col justify-between min-h-[110px]">
+                                                    <span className="text-[10px] font-bold text-[#F27024] uppercase tracking-wider block">Dư địa phát triển tương lai</span>
+                                                    <h5 className="font-extrabold text-slate-900 text-sm mt-1">Doanh thu ký mới (Backlog)</h5>
+                                                    <p className="text-xl font-black text-[#0054A5] mt-1">26.338 Tỷ <span className="text-xs font-bold text-[#F27024]">(+32.3%)</span></p>
+                                                </div>
+
+                                                <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100 flex flex-col justify-between min-h-[110px]">
+                                                    <span className="text-[10px] font-bold text-[#F27024] uppercase tracking-wider block">Năng lực thắng thầu toàn cầu</span>
+                                                    <h5 className="font-extrabold text-slate-900 text-sm mt-1">Hợp đồng quy mô &gt;10M USD</h5>
+                                                    <p className="text-xl font-black text-[#0054A5] mt-1">14 Dự án <span className="text-xs font-bold text-[#F27024]">(+27.3%)</span></p>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {/* Cột Phải: Biểu đồ Donut cấu trúc phân rã Doanh thu Nước ngoài */}
+                                        <div className="lg:col-span-5 bg-[#F8FAFC] p-5 rounded-3xl border border-slate-150 flex flex-col items-center justify-between min-h-[300px]">
+                                            <div className="w-full text-center">
+                                                <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest block">Cơ cấu Doanh thu mảng nước ngoài</span>
+                                                <span className="text-xs font-semibold text-slate-600">Tổng doanh thu: 18.902 Tỷ đồng</span>
+                                            </div>
+
+                                            <div className="w-full h-44 my-2 relative flex items-center justify-center">
+                                                <ResponsiveContainer width="100%" height="100%">
+                                                    <PieChart>
+                                                        <Pie
+                                                            data={foreignItData}
+                                                            cx="50%"
+                                                            cy="50%"
+                                                            innerRadius={45}
+                                                            outerRadius={65}
+                                                            paddingAngle={3}
+                                                            dataKey="value"
+                                                        >
+                                                            {foreignItData.map((entry, index) => (
+                                                                <Cell key={`cell-${index}`} fill={entry.color} />
+                                                            ))}
+                                                        </Pie>
+                                                        <Tooltip formatter={(val) => [`${val.toLocaleString()} Tỷ`, '']} />
+                                                    </PieChart>
+                                                </ResponsiveContainer>
+                                                <div className="absolute text-center pointer-events-none">
+                                                    <span className="text-xl font-black text-slate-800">60.5%</span>
+                                                    <span className="text-[9px] text-slate-400 font-bold block uppercase tracking-wider">Dịch vụ số</span>
+                                                </div>
+                                            </div>
+
+                                            {/* Chú dẫn màu sắc biểu đồ */}
+                                            <div className="w-full space-y-2 pt-2 border-t border-slate-200">
+                                                <div className="flex justify-between items-center text-xs">
+                                                    <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#0054A5]" />Chuyển đổi số (DX)</span>
+                                                    <span className="font-extrabold text-slate-700">9.610 Tỷ (50.8%)</span>
+                                                </div>
+                                                <div className="flex justify-between items-center text-xs">
+                                                    <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#F27024]" />Dịch vụ AI & Data</span>
+                                                    <span className="font-extrabold text-slate-700">1.842 Tỷ (9.7%)</span>
+                                                </div>
+                                                <div className="flex justify-between items-center text-xs text-slate-400">
+                                                    <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#CBD5E1]" />Dịch vụ nghiệp vụ khác</span>
+                                                    <span className="font-bold">7.450 Tỷ (39.5%)</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </div>
+
+                                    <hr className="border-slate-100 my-4" />
+
+                                    {/* MẢNG DỊCH VỤ CNTT TRONG NƯỚC & MADE-BY-FPT */}
+                                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                                        
+                                        {/* Cột Trái: Thuyết minh và Giấy chứng nhận pháp lý */}
+                                        <div className="lg:col-span-7 space-y-4">
+                                            <div className="flex items-center gap-2">
+                                                <span className="bg-[#F27024] w-2 h-5 rounded"></span>
+                                                <h4 className="font-black text-[#0F172A] text-base md:text-lg">Dịch vụ CNTT trong nước & Made-by-FPT</h4>
+                                            </div>
+                                            <p className="text-3xl font-black text-slate-900 mt-1">4.236 Tỷ <span className="text-xs font-bold text-slate-500">Doanh thu (+22.5% svck)</span></p>
+                                            
+                                            <p className="text-xs md:text-sm text-slate-600 leading-relaxed">
+                                                Mảng Dịch vụ CNTT trong nước ghi nhận đà phục hồi vượt bậc với Doanh thu đạt <strong>4.236 tỷ đồng</strong>. Đặc biệt, nhờ nỗ thái cơ cấu danh mục dịch vụ và phần mềm, <strong>Lợi nhuận trước thuế trong nước đạt 308 tỷ đồng, bứt tốc gấp đôi (+100.5% svck)</strong>, mở rộng hiệu quả ở cả hai khu vực khách hàng tư nhân và khối dịch vụ công.
+                                            </p>
+
+                                            {/* Giấy chứng nhận Bộ Công an */}
+                                            <div className="p-4 bg-[#EBF4FC] rounded-2xl border border-blue-200 space-y-1.5">
+                                                <div className="flex items-center gap-2 text-[#0054A5] font-extrabold text-xs">
+                                                    <Icon name="checkCircle" className="w-5 h-5 text-[#0054A5]" />
+                                                    <span className="uppercase tracking-wider">CẤP GIẤY CHỨNG NHẬN TRUNG GIAN DỮ LIỆU - BỘ CÔNG AN</span>
+                                                </div>
+                                                <p className="text-xs text-slate-700 leading-relaxed">
+                                                    Đồng bộ với năng lực vận hành, FPT đã chính thức được Bộ Công an cấp Giấy chứng nhận đủ điều kiện kinh doanh sản phẩm, dịch vụ trung gian dữ liệu, trở thành đơn vị tiên phong đáp ứng các yêu cầu pháp lý nghiêm ngặt của <strong>Luật Dữ liệu</strong>. Đây là bệ đỡ pháp lý vững vàng giúp FPT kết nối, chia sẻ dữ liệu và triển khai AI quy mô lớn.
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        {/* Cột Phải: Biểu đồ Donut mảng Made-by-FPT trong cấu trúc nội địa */}
+                                        <div className="lg:col-span-5 bg-[#F8FAFC] p-5 rounded-3xl border border-slate-150 flex flex-col items-center justify-between min-h-[300px]">
+                                            <div className="w-full text-center">
+                                                <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest block">Tỷ trọng Sản phẩm Made-by-FPT</span>
+                                                <span className="text-xs font-semibold text-slate-600">Tổng doanh thu nội địa: 4.236 Tỷ đồng</span>
+                                            </div>
+
+                                            <div className="w-full h-44 my-2 relative flex items-center justify-center">
+                                                <ResponsiveContainer width="100%" height="100%">
+                                                    <PieChart>
+                                                        <Pie
+                                                            data={domesticItData}
+                                                            cx="50%"
+                                                            cy="50%"
+                                                            innerRadius={45}
+                                                            outerRadius={65}
+                                                            paddingAngle={3}
+                                                            dataKey="value"
+                                                        >
+                                                            {domesticItData.map((entry, index) => (
+                                                                <Cell key={`cell-${index}`} fill={entry.color} />
+                                                            ))}
+                                                        </Pie>
+                                                        <Tooltip formatter={(val) => [`${val.toLocaleString()} Tỷ`, '']} />
+                                                    </PieChart>
+                                                </ResponsiveContainer>
+                                                <div className="absolute text-center pointer-events-none">
+                                                    <span className="text-xl font-black text-slate-800">29.8%</span>
+                                                    <span className="text-[9px] text-slate-400 font-bold block uppercase tracking-wider">Tự chủ</span>
+                                                </div>
+                                            </div>
+
+                                            {/* Chú dẫn màu sắc biểu đồ */}
+                                            <div className="w-full space-y-2 pt-2 border-t border-slate-200">
+                                                <div className="flex justify-between items-center text-xs">
+                                                    <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#0054A5]" />Sản phẩm Made-by-FPT</span>
+                                                    <span className="font-extrabold text-slate-700">1.264 Tỷ (29.8%)</span>
+                                                </div>
+                                                <div className="flex justify-between items-center text-xs text-slate-400">
+                                                    <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#CBD5E1]" />Các mảng dịch vụ nội địa khác</span>
+                                                    <span className="font-bold">2.972 Tỷ (70.2%)</span>
+                                                </div>
+                                                <p className="text-[10px] text-center text-slate-400 italic pt-1 border-t border-slate-100 w-full">Hệ sinh thái sản phẩm Made-by-FPT tăng trưởng +10.1% svck</p>
+                                            </div>
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                                {}
+                                <div className="bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-6">
+                                    <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pb-5 border-b border-slate-100">
+                                        <div className="flex items-center gap-3">
+                                            <div className="p-2.5 bg-orange-50 text-[#F27024] rounded-xl">
+                                                <Icon name="bookOpen" className="w-6 h-6" />
+                                            </div>
+                                            <div>
+                                                <h3 className="font-extrabold text-[#0F172A] text-lg md:text-xl">Phân Lớp 2: Khối Giáo dục, Đầu tư và Khác</h3>
+                                                <p className="text-xs text-slate-400 mt-0.5 font-medium">Đối sánh dữ liệu đã điều chỉnh đồng nhất theo phương pháp vốn chủ sở hữu</p>
+                                            </div>
+                                        </div>
+                                        <div className="flex flex-wrap gap-2 shrink-0">
+                                            <span className="bg-slate-100 text-slate-600 px-3.5 py-1.5 rounded-xl text-xs font-extrabold border border-slate-200">
+                                                Doanh thu: 3.131 Tỷ (-2.1%)
+                                            </span>
+                                            <span className="bg-emerald-50 text-emerald-700 px-3.5 py-1.5 rounded-xl text-xs font-extrabold border border-emerald-150">
+                                                LNTT: 2.400 Tỷ (+19.8%)
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+                                        
+                                        {/* Cột Trái: Phân tích nguyên nhân chênh lệch cốt lõi */}
+                                        <div className="lg:col-span-7 flex flex-col justify-between space-y-4">
+                                            <div className="space-y-4">
+                                                <h4 className="font-extrabold text-slate-850 text-sm uppercase tracking-wider text-[#F27024]">Phân tích chênh lệch và hiệu quả hoạt động:</h4>
+                                                <p className="text-xs md:text-sm text-slate-650 leading-relaxed">
+                                                    Do ảnh hưởng của phương pháp hợp nhất số liệu mới của FPT Telecom từ năm 2026, Doanh thu Khối Giáo dục, Đầu tư và Khác ghi nhận sự điều chỉnh giảm nhẹ <strong>-2.1%</strong> so với cùng kỳ năm ngoái, đạt mức <strong>3.131 tỷ đồng</strong>.
+                                                    <br /><br />
+                                                    Tuy nhiên, <strong>Lợi nhuận trước thuế của khối đạt tới 2.400 tỷ đồng, tăng trưởng bùng nổ +19.8% svck</strong>. Động lực chính mang lại đà bứt phá về lợi nhuận này đến từ <strong>tốc độ tăng trưởng 2 chữ số vững chắc từ các công ty liên doanh liên kết</strong> hoạt động hiệu quả trong mạng lưới đầu tư của Tập đoàn.
+                                                </p>
+                                            </div>
+
+                                            <div className="p-4 bg-orange-50 text-[#F27024] rounded-2xl text-xs font-semibold leading-relaxed border border-orange-100">
+                                                * Nhờ phương pháp vốn chủ sở hữu, cấu trúc sinh lời của mảng này được phản ánh chân thực và hiệu quả, giảm thiểu độ nhiễu doanh thu từ hoạt động viễn thông quy mô lớn.
+                                            </div>
+                                        </div>
+
+                                        {/* Cột Phải: Biểu đồ SVG thể hiện Biên lợi nhuận cực đại của khối */}
+                                        <div className="lg:col-span-5 bg-[#FFF3EB] p-6 rounded-3xl border border-orange-100 flex flex-col justify-between text-center min-h-[300px]">
+                                            <div>
+                                                <span className="text-[10px] font-extrabold text-[#F27024] uppercase tracking-widest block">Biên Lợi Nhuận Trước Thuế Khối</span>
+                                                <span className="text-xs text-slate-500 font-semibold block mt-1">Đạt mức kỷ lục do ghi nhận từ liên doanh liên kết</span>
+                                            </div>
+
+                                            {/* SVG Radial Gauge chính xác */}
+                                            <div className="my-4 flex flex-col items-center justify-center">
+                                                <div className="relative inline-flex items-center justify-center">
+                                                    <svg className="w-28 h-28 transform -rotate-90">
+                                                        <circle cx="56" cy="56" r="48" stroke="#FFE9DB" strokeWidth="8" fill="transparent" />
+                                                        <circle cx="56" cy="56" r="48" stroke="#F27024" strokeWidth="8" fill="transparent" 
+                                                                strokeDasharray={2 * Math.PI * 48} 
+                                                                strokeDashoffset={2 * Math.PI * 48 * (1 - 0.7664)} />
+                                                    </svg>
+                                                    <div className="absolute text-center">
+                                                        <span className="text-2xl font-black text-slate-900">76.6%</span>
+                                                        <span className="text-[9px] text-slate-400 font-bold block uppercase tracking-wider mt-0.5">Biên LNTT</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div className="text-xs text-slate-600 font-medium">
+                                                <strong>2.400 Tỷ LNTT</strong> được kiến tạo từ nguồn doanh thu <strong>3.131 Tỷ đồng</strong> của khối Giáo dục, Đầu tư và Khác.
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+
+                            </div>
+                        )}
+
+                        {/* TAB 3: AI STRATEGY & PARTNERSHIPS */}
+                        {activeTab === 'ai_strategy' && (
+                            <div className="space-y-6">
+                                
+                                {}
+                                <div className="bg-[#1E293B] text-white p-6 md:p-8 rounded-3xl border border-slate-700 shadow-lg relative overflow-hidden">
+                                    <div className="absolute right-0 bottom-0 opacity-5 pointer-events-none transform translate-x-12 translate-y-12">
+                                        <Icon name="cpu" className="w-96 h-96" />
+                                    </div>
+
+                                    <div className="max-w-3xl relative z-10 mb-8">
+                                        <span className="bg-[#F27024] text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-widest">
+                                            TỪ CHUYỂN ĐỔI SỐ ĐẾN CHUYỂN ĐỔI AI
+                                        </span>
+                                        <h3 className="text-2xl md:text-3xl font-extrabold mt-3 tracking-tight">Mô hình Chuyển đổi AI 3 lớp của FPT</h3>
+                                        <p className="text-slate-300 text-xs md:text-sm mt-2 leading-relaxed">
+                                            Sơ đồ tái hiện trực quan cấu trúc năng lực chuẩn hóa và hệ sinh thái phục vụ chuyển đổi AI end-to-end cho doanh nghiệp, được triển khai và phát triển trực tiếp theo công bố chính thức của Tập đoàn.
+                                        </p>
+                                    </div>
+
+                                    {/* Khung Sơ đồ cấu trúc 3 lớp */}
+                                    <div className="max-w-4xl mx-auto space-y-4 relative z-10">
+                                        
+                                        {/* Layer 1: CASAN */}
+                                        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-center bg-slate-800 p-5 rounded-2xl border border-slate-700 shadow-md hover:border-[#F27024]/50 transition-all duration-300">
+                                            <div className="md:col-span-1 text-center md:text-left">
+                                                <span className="text-[10px] font-extrabold text-[#F27024] bg-[#F27024]/10 px-2.5 py-1 rounded-md uppercase tracking-wider block w-fit mx-auto md:mx-0 mb-2">
+                                                    LỚP 1
+                                                </span>
+                                                <h4 className="text-base font-black text-white tracking-wide">CASAN</h4>
+                                            </div>
+                                            <div className="md:col-span-2 text-center bg-[#1E293B] py-3 px-5 rounded-xl border border-slate-700 text-sm font-extrabold text-[#F8FAFC]">
+                                                Khung Đánh giá Mức độ Trưởng thành AI
+                                            </div>
+                                            <div className="md:col-span-1 text-center md:text-left text-xs text-slate-300 font-medium pl-2 leading-relaxed">
+                                                Xác định mức độ trưởng thành và lộ trình chuyển đổi
+                                            </div>
+                                        </div>
+
+                                        {/* Đầu mũi tên liên kết */}
+                                        <div className="flex justify-center">
+                                            <div className="w-0.5 h-6 bg-[#F27024]/60"></div>
+                                        </div>
+
+                                        {/* Layer 2: FleziPT */}
+                                        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-center bg-slate-800 p-5 rounded-2xl border border-slate-700 shadow-md hover:border-sky-500/50 transition-all duration-300">
+                                            <div className="md:col-span-1 text-center md:text-left">
+                                                <span className="text-[10px] font-extrabold text-sky-400 bg-sky-400/10 px-2.5 py-1 rounded-md uppercase tracking-wider block w-fit mx-auto md:mx-0 mb-2">
+                                                    LỚP 2
+                                                </span>
+                                                <h4 className="text-base font-black text-white tracking-wide">FleziPT</h4>
+                                            </div>
+                                            <div className="md:col-span-2 text-center bg-[#1E293B] py-3 px-5 rounded-xl border border-slate-700 text-sm font-extrabold text-[#F8FAFC]">
+                                                Hệ sinh thái Chuyển đổi AI
+                                            </div>
+                                            <div className="md:col-span-1 text-center md:text-left text-xs text-slate-300 font-medium pl-2 leading-relaxed">
+                                                Triển khai chuyển đổi với nền tảng, nguồn lực và hệ sinh thái
+                                            </div>
+                                        </div>
+
+                                        {/* Đầu mũi tên liên kết */}
+                                        <div className="flex justify-center">
+                                            <div className="w-0.5 h-6 bg-[#0054A5]/60"></div>
+                                        </div>
+
+                                        {/* Layer 3: Digital Foundry */}
+                                        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-center bg-slate-800 p-5 rounded-2xl border border-slate-700 shadow-md hover:border-emerald-500/50 transition-all duration-300">
+                                            <div className="md:col-span-1 text-center md:text-left">
+                                                <span className="text-[10px] font-extrabold text-emerald-400 bg-emerald-400/10 px-2.5 py-1 rounded-md uppercase tracking-wider block w-fit mx-auto md:mx-0 mb-2">
+                                                    LỚP 3
+                                                </span>
+                                                <h4 className="text-base font-black text-[#F8FAFC] tracking-wide">Digital Foundry</h4>
+                                            </div>
+                                            <div className="md:col-span-2 text-center bg-[#1E293B] py-3 px-5 rounded-xl border border-slate-700 text-sm font-extrabold text-[#F8FAFC]">
+                                                Nền tảng Phát triển Phần mềm & Managed Services
+                                            </div>
+                                            <div className="md:col-span-1 text-center md:text-left text-xs text-slate-300 font-medium pl-2 leading-relaxed">
+                                                Chuyển hóa AI thành kết quả kinh doanh có thể đo lường
+                                            </div>
+                                        </div>
+
+                                        <div className="mt-8 bg-slate-900 border border-[#F27024]/30 p-4 rounded-xl text-center text-xs md:text-sm text-slate-100 font-semibold leading-relaxed">
+                                            "Chuyển đổi AI đòi hỏi một đối tác đồng hành theo lộ trình trưởng thành, không chỉ đơn thuần là triển khai công nghệ."
+                                        </div>
+
+                                    </div>
+                                </div>
+
+                                {}
+                                <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+                                    <h4 className="text-[#0F172A] font-extrabold text-base md:text-lg mb-3">FPT công bố Phương pháp luận CASAN</h4>
+                                    <p className="text-xs md:text-sm text-slate-650 leading-relaxed">
+                                        FPT chính thức công bố FPT CASAN, khung năng lực AI-Native gồm 5 cấp độ, giúp tổ chức và doanh nghiệp đánh giá mức độ trưởng thành AI, xác định khoảng cách năng lực và xây dựng lộ trình chuyển đổi phù hợp. CASAN đánh giá toàn diện các yếu tố từ chiến lược, dữ liệu, công nghệ, quy trình, quản trị rủi ro đến nguồn nhân lực, qua đó giúp doanh nghiệp chuyển từ các thử nghiệm AI rời rạc sang ứng dụng AI có hệ thống và tạo ra giá trị kinh doanh thực chất.
+                                        <br /><br />
+                                        Trên nền tảng nguồn lực AI đã được xây dựng, bao gồm hạ tầng tính toán, nền tảng công nghệ, đội ngũ chuyên gia và kinh nghiệm triển khai, CASAN bổ sung một phương pháp luận chuẩn hóa để FPT đánh giá, tư vấn và triển khai chuyển đổi AI xuyên suốt cho khách hàng. Việc kết hợp giữa nguồn lực và phương pháp luận giúp củng cố năng lực của FPT trong vai trò đối tác chuyển đổi AI end-to-end, đồng thời nâng cao khả năng nhân rộng các dự án AI trên quy mô doanh nghiệp.
+                                    </p>
+                                </div>
+
+                                {}
+                                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                                    
+                                    {/* Mạng lưới chứng chỉ NVIDIA, Microsoft, SAP */}
+                                    <div className="lg:col-span-2 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+                                        <h3 className="font-extrabold text-slate-900 text-base mb-6">Hợp tác công nghệ toàn cầu củng cố năng lực chuyển đổi AI</h3>
+                                        
+                                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                            <div className="bg-slate-50 p-4 rounded-xl border text-center">
+                                                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">NVIDIA Partner</span>
+                                                <p className="text-2xl font-black text-[#0054A5]">&gt; 10.000</p>
+                                                <p className="text-[10px] text-slate-500 font-bold mt-1">Chứng chỉ kỹ thuật</p>
+                                            </div>
+
+                                            <div className="bg-slate-50 p-4 rounded-xl border text-center">
+                                                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Microsoft Frontier</span>
+                                                <p className="text-2xl font-black text-[#0054A5]">&gt; 4.200</p>
+                                                <p className="text-[10px] text-slate-500 font-bold mt-1">Kỹ sư đạt chứng chỉ</p>
+                                            </div>
+
+                                            <div className="bg-slate-50 p-4 rounded-xl border text-center">
+                                                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">SAP Services</span>
+                                                <p className="text-2xl font-black text-[#0054A5]">1.600 / 1.250</p>
+                                                <p className="text-[10px] text-slate-500 font-bold mt-1">Chuyên gia / Chứng chỉ</p>
+                                            </div>
+                                        </div>
+
+                                        <p className="text-xs text-slate-500 mt-4 leading-relaxed bg-slate-50 p-3.5 rounded-xl border">
+                                            FPT là đối tác <strong>NVIDIA Service Delivery Partner</strong> chính thức, đồng thời là đối tác tích hợp hệ thống đầu tiên tại Đông Nam Á đạt danh hiệu <strong>Microsoft Frontier Partner</strong> và được SAP vinh danh là <strong>Đối tác Dịch vụ Chiến lược Khu vực tại APAC và Nhật Bản</strong>.
+                                        </p>
+                                    </div>
+
+                                    {/* Trực quan hiệu suất AI Factory bằng Đồng hồ SVG chính xác */}
+                                    <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                                        <div>
+                                            <h3 className="font-extrabold text-slate-900 text-base mb-1">Hiệu Suất AI Factory</h3>
+                                            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wide mb-4">Công suất khai thác thực tế 2 cụm Việt Nam - Nhật Bản</p>
+                                            
+                                            <div className="flex justify-center items-center h-28 relative my-2">
+                                                <svg className="w-28 h-28 transform -rotate-90">
+                                                    <circle cx="56" cy="56" r="48" stroke="#F1F5F9" strokeWidth="8" fill="transparent" />
+                                                    <circle cx="56" cy="56" r="48" stroke="#F27024" strokeWidth="8" fill="transparent" 
+                                                            strokeDasharray={2 * Math.PI * 48} 
+                                                            strokeDashoffset={2 * Math.PI * 48 * (1 - 0.90)} />
+                                                </svg>
+                                                <div className="absolute text-center">
+                                                    <span className="text-2xl font-black text-[#F27024]">&gt; 90%</span>
+                                                    <span className="text-[9px] text-slate-400 font-bold block uppercase tracking-wider mt-0.5">Khai thác</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div className="bg-[#EBF4FC] p-3.5 rounded-xl border border-blue-150 text-xs text-blue-900 leading-relaxed text-center font-medium">
+                                            Sau hơn một năm vận hành, cả hai cụm hạ tầng tính toán AI Factory của FPT đều đã <strong>chính thức ghi nhận có lợi nhuận trong Quý II/2026</strong>.
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                                {}
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    
+                                    <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                                        <div>
+                                            <div className="flex items-center gap-2 mb-3">
+                                                <Icon name="award" className="w-4 h-4 text-[#F27024]" />
+                                                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Mở rộng tệp khách hàng AI toàn cầu</span>
+                                            </div>
+                                            <h4 className="text-base font-extrabold text-[#0F172A] mb-2">Thỏa thuận chuyển đổi Agentic AI quy mô lớn</h4>
+                                            <p className="text-xs text-slate-650 leading-relaxed mb-4">
+                                                FPT ghi nhận hợp đồng AI trị giá <strong>hàng chục triệu USD</strong> cùng một tập đoàn vật liệu hàng đầu thế giới nhằm triển khai nền tảng <strong>FlexiPT</strong>, thúc đẩy các dự án chuyển đổi sang mô hình <strong>Agentic AI</strong> và tối ưu hóa vận hành trên quy mô toàn doanh nghiệp.
+                                            </p>
+                                        </div>
+                                        <div className="text-xs text-slate-500 pt-3 border-t border-slate-100">
+                                            Hỗ trợ cho mạng lưới phục vụ hơn <strong>1.100 khách hàng toàn cầu</strong>, trong đó có trên <strong>130 doanh nghiệp thuộc danh sách Fortune 500</strong>.
+                                        </div>
+                                    </div>
+
+                                    <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                                        <div>
+                                            <div className="flex items-center gap-2 mb-3">
+                                                <Icon name="globe" className="w-4 h-4 text-[#0054A5]" />
+                                                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Hợp tác chiến lược khu vực</span>
+                                            </div>
+                                            <h4 className="text-base font-extrabold text-[#0F172A] mb-2">Mở rộng liên minh ASEAN & Đối tác Intel</h4>
+                                            <p className="text-xs text-slate-650 leading-relaxed mb-4">
+                                                FPT mở rộng hợp tác toàn diện với <strong>Intel</strong> và các tập đoàn hàng đầu tại khu vực Đông Nam Á bao gồm: <strong>CPF, SCG, UOB, Sembcorp, SATS và ComfortDelGro</strong> nhằm hỗ trợ phát triển các chương trình tối ưu hóa chuỗi cung ứng và nâng cao trải nghiệm.
+                                            </p>
+                                        </div>
+                                        <div className="text-xs text-slate-500 pt-3 border-t border-slate-100 flex items-center gap-2">
+                                            <Icon name="check" className="w-4 h-4 text-emerald-600 shrink-0" />
+                                            <span className="truncate">Tự động hóa vận hành & phân tích dữ liệu chuyên sâu</span>
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                            </div>
+                        )}
+
+                        {}
+                        <footer className="mt-12 bg-white border border-slate-200 rounded-3xl p-6 shadow-sm">
+                            
+                            <div className="grid grid-cols-1 md:grid-cols-4 gap-6 pb-6 mb-6 border-b border-slate-200 text-xs text-slate-600">
+                                <div>
+                                    <span className="block font-bold text-slate-400 uppercase tracking-wider mb-2">Hồ sơ pháp lý tổ chức</span>
+                                    <p className="font-extrabold text-slate-900">CÔNG TY CỔ PHẦN FPT</p>
+                                    <p className="mt-1">Mã cổ phiếu: <strong className="text-[#F27024]">FPT</strong> (Niêm yết HOSE)</p>
+                                    <p className="mt-1">Đại diện pháp luật: <strong>Trương Gia Bình</strong></p>
+                                </div>
+                                <div>
+                                    <span className="block font-bold text-slate-400 uppercase tracking-wider mb-2">Địa điểm & Liên hệ chính thức</span>
+                                    <p className="font-medium text-slate-800">Số 10, phố Phạm Văn Bạch, Phường Cầu Giấy, Thành phố Hà Nội, Việt Nam</p>
+                                    <p className="mt-1">Hotline: 024.7300 7300 | Fax: 024.3768 7410</p>
+                                    <p className="mt-1">Email: ir@fpt.com | Website: https://fpt.com</p>
+                                </div>
+                                <div>
+                                    <span className="block font-bold text-slate-400 uppercase tracking-wider mb-2">Nhóm cơ quan nhận thông tin</span>
+                                    <p className="font-medium text-slate-800">Ủy ban Chứng khoán Nhà nước (SSC)</p>
+                                    <p className="mt-1">Sở Giao dịch Chứng khoán TP. Hồ Chí Minh (HOSE)</p>
+                                    <p className="mt-1">Cơ chế: Công bố thông tin bất thường</p>
+                                </div>
+                                <div>
+                                    <span className="block font-bold text-slate-400 uppercase tracking-wider mb-2">Thông tin công văn xác minh</span>
+                                    <p className="font-semibold text-slate-800">Công văn liên quan: 203/FPT-FAF & 204/FPT-FAF</p>
+                                    <p className="mt-1">Ngày phát hành: 16/07/2026</p>
+                                    <p className="mt-1">Hình thức ký: Chữ ký điện tử số của DN</p>
+                                </div>
+                            </div>
+
+                            <div className="flex flex-col sm:flex-row justify-between items-center text-[10px] text-slate-400 font-bold gap-2 uppercase tracking-wide">
+                                <span>Thống kê khách quan dựa trên báo cáo chính thức của Tập đoàn FPT.</span>
+                                <span>Bản quyền nội dung văn bản thuộc về Tập đoàn FPT.</span>
+                            </div>
+                        </footer>
+
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
